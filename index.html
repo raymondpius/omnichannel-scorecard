@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Omnichannel Executive Scorecard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #fff; color: #1a1a2e; font-size: 13px; }
+
+    /* ── Header ── */
+    .header { background: #1a1a2e; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .hdr-title { color: #fff; font-size: 18px; font-weight: 800; letter-spacing: 0.6px; }
+    .hdr-sub   { color: #a0aec0; font-size: 11px; margin-top: 3px; }
+    .hdr-date  { color: #e2e8f0; font-size: 12px; white-space: nowrap; }
+
+    /* ── Action bar ── */
+    .action-bar { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 9px 24px; display: flex; align-items: center; gap: 8px; }
+    .btn { padding: 6px 14px; border-radius: 5px; border: 1px solid #d1d5db; background: #fff; font-size: 12px; font-weight: 500; cursor: pointer; transition: background .12s; }
+    .btn:hover { background: #f3f4f6; }
+    .btn-red  { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .btn-red:hover  { background: #b91c1c; }
+    .btn-blue { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    .btn-blue:hover { background: #1e40af; }
+
+    /* ── Insight cards ── */
+    .insight-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; padding: 12px 24px; background: #f8fafc; border-bottom: 1px solid #e5e7eb; }
+    .insight-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 14px; }
+    .ins-lbl { font-size: 10px; color: #6b7280; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 5px; }
+    .ins-val { font-size: 12px; font-weight: 700; color: #1a1a2e; line-height: 1.4; }
+    .ins-val.green { color: #16a34a; }
+    .ins-val.red   { color: #dc2626; }
+
+    /* ── Legend ── */
+    .legend-bar { display: flex; align-items: center; gap: 20px; padding: 8px 24px; border-bottom: 1px solid #e5e7eb; flex-wrap: wrap; }
+    .leg-lbl { font-size: 11px; font-weight: 600; color: #374151; }
+    .leg-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #4b5563; }
+    .leg-dot  { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ── Controls ── */
+    .controls-bar { display: flex; align-items: center; gap: 8px; padding: 9px 24px; border-bottom: 2px solid #e5e7eb; flex-wrap: wrap; }
+    .search-box { padding: 6px 12px; border: 1px solid #d1d5db; border-radius: 5px; font-size: 12px; width: 220px; outline: none; }
+    .search-box:focus { border-color: #6366f1; box-shadow: 0 0 0 2px #e0e7ff; }
+    .ch-tabs { display: flex; gap: 4px; margin-left: auto; }
+    .ch-tab { padding: 5px 12px; border-radius: 20px; border: 1px solid #d1d5db; font-size: 11px; cursor: pointer; font-weight: 500; transition: all .12s; background: #fff; }
+    .ch-tab.active { background: #1a1a2e; color: #fff; border-color: #1a1a2e; }
+    .ch-tab:hover:not(.active) { background: #f3f4f6; }
+
+    /* ── Content ── */
+    .content { padding: 16px 24px; }
+
+    /* ── Section ── */
+    .section { margin-bottom: 16px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
+    .sec-hdr { display: flex; align-items: center; padding: 12px 16px; background: #f8fafc; border-left: 4px solid #8B0000; cursor: pointer; user-select: none; }
+    .sec-hdr:hover { background: #f1f5f9; }
+    .sec-title { font-size: 13px; font-weight: 700; color: #1a1a2e; flex: 1; letter-spacing: 0.2px; }
+    .sec-arrow { font-size: 11px; color: #6b7280; transition: transform .22s ease; }
+    .sec-arrow.closed { transform: rotate(-90deg); }
+    .sec-body { overflow: hidden; transition: max-height .3s ease; }
+    .sec-body.closed { max-height: 0 !important; }
+
+    /* ── Subsection ── */
+    .sub-lbl { font-size: 10.5px; color: #6b7280; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 16px 4px; background: #fff; border-top: 1px solid #f1f5f9; }
+    .sub-lbl:first-child { border-top: none; }
+
+    /* ── Table ── */
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    thead tr { background: #2d2d2d; color: #fff; }
+    thead th { padding: 8px 10px; text-align: right; font-weight: 600; font-size: 11px; white-space: nowrap; border: none; }
+    thead th:first-child { text-align: left; min-width: 210px; padding-left: 16px; }
+    tbody tr { transition: background .1s; }
+    tbody tr:nth-child(odd)  { background: #fff; }
+    tbody tr:nth-child(even) { background: #f9f9f9; }
+    tbody tr:hover { background: #f0f4ff; }
+    tbody tr.hidden { display: none; }
+    td { padding: 7px 10px; text-align: right; white-space: nowrap; border: none; }
+    td:first-child { text-align: left; color: #1a1a2e; font-weight: 500; padding-left: 16px; }
+    .na { color: #9ca3af; font-size: 11px; }
+    .dg { color: #374151; }
+    .green { color: #16a34a; font-weight: 600; }
+    .red   { color: #dc2626; font-weight: 600; }
+    .grey  { color: #6b7280; }
+    .d-up   { color: #16a34a; font-weight: 700; }
+    .d-down { color: #dc2626; font-weight: 700; }
+    .d-flat { color: #9ca3af; }
+
+    /* ── Coming Soon ── */
+    .cs-badge { display: inline-block; background: #fef3c7; color: #92400e; font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.5px; margin-left: 8px; vertical-align: middle; }
+
+    /* ── Loading bar ── */
+    .load-bar { height: 3px; background: linear-gradient(90deg, #6366f1, #8B0000, #dc2626); width: 0; position: fixed; top: 0; left: 0; z-index: 9999; }
+
+    /* ── Footer ── */
+    .footer { background: #1a1a2e; color: #9ca3af; text-align: center; padding: 14px 24px; font-size: 11px; margin-top: 20px; }
+
+    /* ── Print ── */
+    @media print {
+      .action-bar, .controls-bar { display: none; }
+      .sec-body { max-height: none !important; }
+      .sec-body.closed { max-height: none !important; }
+      .header, thead tr { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { font-size: 10px; }
+      .content { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Loading indicator -->
+<div id="loadBar" class="load-bar"></div>
+
+<!-- ═══ HEADER ═══ -->
+<div class="header">
+  <div>
+    <div class="hdr-title">OMNICHANNEL EXECUTIVE SCORECARD</div>
+    <div class="hdr-sub">Mobility Performance Details</div>
+  </div>
+  <div class="hdr-date">As of May 18, 2026</div>
+</div>
+
+<!-- ═══ ACTION BAR ═══ -->
+<div class="action-bar">
+  <button class="btn btn-blue" onclick="loadDate()">📂 Load Date</button>
+  <button class="btn btn-red"  onclick="window.print()">⬇ Download PDF</button>
+  <button class="btn"          onclick="refreshData()">🔄 Refresh</button>
+</div>
+
+<!-- ═══ INSIGHT CARDS ═══ -->
+<div class="insight-row">
+  <div class="insight-card">
+    <div class="ins-lbl">Traffic → Cart Close Alignment</div>
+    <div class="ins-val">2/2 aligned vs PW | r=0.45</div>
+  </div>
+  <div class="insight-card">
+    <div class="ins-lbl">Best vs PW Same Day</div>
+    <div class="ins-val green">Sales / Gross Adds - Digital Qualified Traffic - Direct: +21.2%</div>
+  </div>
+  <div class="insight-card">
+    <div class="ins-lbl">Worst vs PW Same Day</div>
+    <div class="ins-val red">Sales Gross Adds - Overall Qualified Traffic: -100.0%</div>
+  </div>
+  <div class="insight-card">
+    <div class="ins-lbl">Strongest WTD Performance</div>
+    <div class="ins-val green">Self Service and Call Reduction - IVR Transfer %: 21.6%</div>
+  </div>
+</div>
+
+<!-- ═══ LEGEND ═══ -->
+<div class="legend-bar">
+  <span class="leg-lbl">Metric Type:</span>
+  <div class="leg-item"><div class="leg-dot" style="background:#3b82f6"></div>Certified and Published Metric</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#f59e0b"></div>Certified and Non-Published Metric</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#9ca3af"></div>Non-Certified and Non-Published Widely Used Metric</div>
+</div>
+
+<!-- ═══ CONTROLS ═══ -->
+<div class="controls-bar">
+  <input type="text" class="search-box" id="searchBox" placeholder="Search metrics..." oninput="filterRows()">
+  <button class="btn" onclick="expandAll()">Expand All</button>
+  <button class="btn" onclick="collapseAll()">Collapse All</button>
+  <div class="ch-tabs">
+    <button class="ch-tab active" onclick="setChannel('all',this)">All</button>
+    <button class="ch-tab"       onclick="setChannel('digital',this)">Digital</button>
+    <button class="ch-tab"       onclick="setChannel('stores',this)">Stores</button>
+    <button class="ch-tab"       onclick="setChannel('agent',this)">Agent</button>
+    <button class="ch-tab"       onclick="setChannel('ivr',this)">IVR</button>
+    <button class="ch-tab"       onclick="setChannel('care',this)">Care</button>
+  </div>
+</div>
+
+<!-- ═══ CONTENT ═══ -->
+<div class="content" id="content"></div>
+
+<!-- ═══ FOOTER ═══ -->
+<div class="footer">Built by Raymond Pius | Omnichannel Executive Scorecard | Enterprise Mobility Performance Intelligence</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════════
+const SECTIONS = [
+  {
+    id:'s1', title:'SECTION 1 — SALES / GROSS ADDS',
+    subsections:[
+      {
+        label:'Qualified Traffic',
+        rows:[
+          { m:'Digital Qualified Traffic',        daily:'0',       pw:'726,004',  dvpw:{v:'100.0%',d:-1}, wtd:'2,179,247', pwtd:'2,800,388', dwtd:{v:'22.2%',d:-1},  mtd:'8,786,885', tgt:'1,006,730', vst:{v:'-100.0%',d:-1}, tr:'declining', ch:'digital' },
+          { m:'SEO',                              daily:'69,436',  pw:'69,479',   dvpw:{v:'0.1%',d:-1},   wtd:'281,099',   pwtd:'348,895',   dwtd:{v:'19.4%',d:-1},  mtd:'861,075',   tgt:'N/A',       vst:null,               tr:'declining', ch:'digital' },
+          { m:'Demand Cap',                       daily:'157,735', pw:'163,406',  dvpw:{v:'3.5%',d:-1},   wtd:'643,834',   pwtd:'803,852',   dwtd:{v:'19.9%',d:-1},  mtd:'1,960,312', tgt:'N/A',       vst:null,               tr:'declining', ch:'digital' },
+          { m:'CRM',                              daily:'92,307',  pw:'92,163',   dvpw:{v:'0.2%',d:1},    wtd:'307,887',   pwtd:'394,788',   dwtd:{v:'22.0%',d:-1},  mtd:'904,124',   tgt:'N/A',       vst:null,               tr:'flat',      ch:'digital' },
+          { m:'Direct',                           daily:'481,342', pw:'396,988',  dvpw:{v:'21.2%',d:1},   wtd:'1,855,990', pwtd:'1,949,157', dwtd:{v:'4.8%',d:-1},   mtd:'5,266,725', tgt:'N/A',       vst:null,               tr:'improving', ch:'digital' },
+          { m:'Stores Qualified Traffic',         daily:'N/A',     pw:'28,799',   dvpw:null,              wtd:'25,088',    pwtd:'27,632',    dwtd:{v:'9.2%',d:-1},   mtd:'28,643',    tgt:'N/A',       vst:null,               tr:'declining', ch:'stores'  },
+          { m:'Agent Qualified Traffic',          daily:'N/A',     pw:'21,416',   dvpw:null,              wtd:'17,857',    pwtd:'19,564',    dwtd:{v:'8.7%',d:-1},   mtd:'20,263',    tgt:'N/A',       vst:null,               tr:'declining', ch:'agent'   },
+        ]
+      },
+      {
+        label:'Conversion and Close Rates',
+        rows:[
+          { m:'Cart Close Rate - Digital', daily:'0.0%',  pw:'8.8%',  dvpw:{v:'100.0%',d:-1}, wtd:'7.1%',  pwtd:'8.7%',  dwtd:{v:'18.2%',d:-1}, mtd:'8.3%',  tgt:'9.4%', vst:{v:'-100.0%',d:-1}, tr:'declining', ch:'digital' },
+          { m:'Cart Close Rate - Stores',  daily:'N/A',   pw:'52.0%', dvpw:null,              wtd:'52.8%', pwtd:'51.6%', dwtd:{v:'2.3%',d:1},    mtd:'52.5%', tgt:'N/A',  vst:null,               tr:'flat',      ch:'stores'  },
+          { m:'Cart Close Rate - Agent',   daily:'N/A',   pw:'42.6%', dvpw:null,              wtd:'42.2%', pwtd:'42.8%', dwtd:{v:'1.4%',d:-1},   mtd:'42.5%', tgt:'N/A',  vst:null,               tr:'flat',      ch:'agent'   },
+        ]
+      },
+      {
+        label:'Channel Mix',
+        rows:[
+          { m:'Digital',         daily:'12.5%', pw:'17.0%', dvpw:{v:'26.5%',d:-1}, wtd:'17.2%', pwtd:'18.3%', dwtd:{v:'6.0%',d:-1},  mtd:'14.4%',   tgt:'20.6%', vst:{v:'-39.4%',d:-1}, tr:'declining', ch:'digital' },
+          { m:'Stores',          daily:'11,183',pw:'9,835', dvpw:{v:'13.7%',d:1},  wtd:'43,109', pwtd:'38,579',dwtd:{v:'11.7%',d:1},  mtd:'146,206', tgt:'8,152', vst:{v:'+37.2%',d:1},  tr:'improving', ch:'stores'  },
+          { m:'Agents',          daily:'10,547',pw:'9,295', dvpw:{v:'13.5%',d:1},  wtd:'40,774', pwtd:'36,556',dwtd:{v:'11.5%',d:1},  mtd:'132,629', tgt:'8,882', vst:{v:'+18.7%',d:1},  tr:'improving', ch:'agent'   },
+          { m:'National Retail', daily:'1,200', pw:'1,441', dvpw:{v:'16.7%',d:-1}, wtd:'5,825',  pwtd:'5,993', dwtd:{v:'2.8%',d:-1},  mtd:'20,465',  tgt:'1,056', vst:{v:'+13.6%',d:1},  tr:'flat',      ch:'stores'  },
+          { m:'Inside Sales',    daily:'3,831', pw:'3,447', dvpw:{v:'11.1%',d:1},  wtd:'15,086', pwtd:'13,934',dwtd:{v:'8.3%',d:1},   mtd:'39,452',  tgt:'3,760', vst:{v:'+1.9%',d:1},   tr:'improving', ch:'agent'   },
+          { m:'CS',              daily:'1,125', pw:'1,323', dvpw:{v:'15.0%',d:-1}, wtd:'5,356',  pwtd:'5,532', dwtd:{v:'3.2%',d:-1},  mtd:'15,303',  tgt:'1,472', vst:{v:'-23.6%',d:-1}, tr:'declining', ch:'care'    },
+          { m:'D2D',             daily:'1,502', pw:'1,476', dvpw:{v:'1.8%',d:1},   wtd:'6,777',  pwtd:'6,465', dwtd:{v:'4.8%',d:1},   mtd:'16,041',  tgt:'1,229', vst:{v:'+22.2%',d:1},  tr:'improving', ch:'agent'   },
+        ]
+      },
+      {
+        label:'Conversion Rates',
+        rows:[
+          { m:'Digital',                  daily:'0.0%', pw:'5.0%',  dvpw:{v:'100.0%',d:-1}, wtd:'4.8%',  pwtd:'5.6%',  dwtd:{v:'13.9%',d:-1}, mtd:'5.5%',  tgt:'5.7%', vst:{v:'-100.0%',d:-1}, tr:'declining', ch:'digital' },
+          { m:'Stores',                   daily:'N/A',  pw:'23.4%', dvpw:null,              wtd:'24.4%', pwtd:'23.3%', dwtd:{v:'4.8%',d:1},   mtd:'24.2%', tgt:'N/A',  vst:null,               tr:'improving', ch:'stores'  },
+          { m:'Agent',                    daily:'N/A',  pw:'15.0%', dvpw:null,              wtd:'15.2%', pwtd:'15.0%', dwtd:{v:'1.8%',d:1},   mtd:'15.3%', tgt:'N/A',  vst:null,               tr:'flat',      ch:'agent'   },
+          { m:'Shop Digital Buy Assisted',daily:'N/A',  pw:'29.4%', dvpw:null,              wtd:'28.7%', pwtd:'29.1%', dwtd:{v:'1.5%',d:-1},  mtd:'29.5%', tgt:'N/A',  vst:null,               tr:'flat',      ch:'digital' },
+          { m:'Shop Assisted Buy Digital',daily:'N/A',  pw:'8.9%',  dvpw:null,              wtd:'8.0%',  pwtd:'8.1%',  dwtd:{v:'1.4%',d:-1},  mtd:'7.9%',  tgt:'N/A',  vst:null,               tr:'declining', ch:'digital' },
+        ]
+      },
+      {
+        label:'Revenue / Margin — Average Order Value: Premium Account Mix',
+        rows:[
+          { m:'Digital',         daily:'53.3%', pw:'51.4%', dvpw:{v:'3.7%',d:1},   wtd:'51.5%', pwtd:'51.6%', dwtd:{v:'0.3%',d:-1},  mtd:'52.7%', tgt:'994.3%',   vst:{v:'-94.6%',d:-1},  tr:'flat',      ch:'digital' },
+          { m:'Stores',          daily:'55.6%', pw:'60.1%', dvpw:{v:'7.5%',d:-1},  wtd:'57.6%', pwtd:'58.6%', dwtd:{v:'1.7%',d:-1},  mtd:'59.5%', tgt:'1262.6%',  vst:{v:'-95.6%',d:-1},  tr:'declining', ch:'stores'  },
+          { m:'Agents',          daily:'61.0%', pw:'61.8%', dvpw:{v:'1.3%',d:-1},  wtd:'61.7%', pwtd:'62.1%', dwtd:{v:'0.6%',d:-1},  mtd:'63.2%', tgt:'729.0%',   vst:{v:'-91.6%',d:-1},  tr:'flat',      ch:'agent'   },
+          { m:'National Retail', daily:'33.1%', pw:'28.9%', dvpw:{v:'14.5%',d:1},  wtd:'31.3%', pwtd:'29.4%', dwtd:{v:'6.5%',d:1},   mtd:'31.9%', tgt:'-23.9%',   vst:{v:'-238.5%',d:-1}, tr:'improving', ch:'stores'  },
+          { m:'Inside Sales',    daily:'43.1%', pw:'41.3%', dvpw:{v:'4.4%',d:1},   wtd:'42.5%', pwtd:'41.4%', dwtd:{v:'2.7%',d:1},   mtd:'41.8%', tgt:'1041.1%',  vst:{v:'-95.9%',d:-1},  tr:'improving', ch:'agent'   },
+          { m:'CS',              daily:'35.6%', pw:'32.6%', dvpw:{v:'9.2%',d:1},   wtd:'33.0%', pwtd:'32.4%', dwtd:{v:'1.9%',d:1},   mtd:'34.8%', tgt:'N/A',      vst:null,                tr:'improving', ch:'care'    },
+          { m:'D2D',             daily:'15.8%', pw:'16.3%', dvpw:{v:'3.1%',d:-1},  wtd:'17.9%', pwtd:'17.5%', dwtd:{v:'1.9%',d:1},   mtd:'37.1%', tgt:'4375.8%',  vst:{v:'-99.6%',d:-1},  tr:'flat',      ch:'agent'   },
+        ]
+      },
+      {
+        label:'Revenue / Margin — Average Order Value: Perks per Line',
+        rows:[
+          { m:'Digital',         daily:'0.54', pw:'0.55', dvpw:{v:'1.8%',d:-1},  wtd:'0.39', pwtd:'0.56', dwtd:{v:'31.6%',d:-1}, mtd:'0.52', tgt:'0.65', vst:{v:'-0.11',d:-1}, tr:'declining', ch:'digital' },
+          { m:'Stores',          daily:'0.68', pw:'0.76', dvpw:{v:'10.5%',d:-1}, wtd:'0.54', pwtd:'0.78', dwtd:{v:'30.8%',d:-1}, mtd:'0.66', tgt:'0.75', vst:{v:'-0.07',d:-1}, tr:'declining', ch:'stores'  },
+          { m:'Agents',          daily:'0.49', pw:'0.53', dvpw:{v:'7.5%',d:-1},  wtd:'0.38', pwtd:'0.54', dwtd:{v:'30.3%',d:-1}, mtd:'0.44', tgt:'0.52', vst:{v:'-0.03',d:-1}, tr:'declining', ch:'agent'   },
+          { m:'National Retail', daily:'0.21', pw:'0.21', dvpw:{v:'0.0%',d:0},   wtd:'0.14', pwtd:'0.21', dwtd:{v:'36.0%',d:-1}, mtd:'0.19', tgt:'0.29', vst:{v:'-0.08',d:-1}, tr:'declining', ch:'stores'  },
+          { m:'Inside Sales',    daily:'0.44', pw:'0.42', dvpw:{v:'4.8%',d:1},   wtd:'0.31', pwtd:'0.43', dwtd:{v:'28.2%',d:-1}, mtd:'0.41', tgt:'0.47', vst:{v:'-0.03',d:-1}, tr:'flat',      ch:'agent'   },
+          { m:'CS',              daily:'0.22', pw:'0.23', dvpw:{v:'4.3%',d:-1},  wtd:'0.16', pwtd:'0.23', dwtd:{v:'30.0%',d:-1}, mtd:'0.20', tgt:'N/A',  vst:null,              tr:'declining', ch:'care'    },
+          { m:'D2D',             daily:'0.08', pw:'0.08', dvpw:{v:'0.0%',d:0},   wtd:'0.07', pwtd:'0.08', dwtd:{v:'12.9%',d:-1}, mtd:'0.18', tgt:'0.04', vst:{v:'+0.04',d:1},  tr:'flat',      ch:'agent'   },
+        ]
+      },
+    ]
+  },
+  {
+    id:'s2', title:'SECTION 2 — UPGRADES',
+    subsections:[
+      {
+        label:'Qualified Traffic',
+        rows:[
+          { m:'Digital Upgrade Traffic', daily:'0',    pw:'144,451', dvpw:{v:'100.0%',d:-1}, wtd:'88,138',  pwtd:'118,699', dwtd:{v:'25.7%',d:-1}, mtd:'110,264', tgt:'151,439', vst:{v:'-100.0%',d:-1}, tr:'declining', ch:'digital' },
+          { m:'Stores Upgrade Traffic',  daily:'N/A',  pw:'19,395',  dvpw:null,              wtd:'18,938',  pwtd:'18,687',  dwtd:{v:'1.3%',d:1},   mtd:'19,916',  tgt:'N/A',     vst:null,               tr:'flat',      ch:'stores'  },
+          { m:'Agent Upgrade Traffic',   daily:'N/A',  pw:'29,779',  dvpw:null,              wtd:'26,626',  pwtd:'27,546',  dwtd:{v:'3.3%',d:-1},  mtd:'28,630',  tgt:'N/A',     vst:null,               tr:'flat',      ch:'agent'   },
+        ]
+      },
+      {
+        label:'Conversion and Close Rates',
+        rows:[
+          { m:'Digital',      daily:'0.0%', pw:'22.8%', dvpw:{v:'100.0%',d:-1}, wtd:'20.0%', pwtd:'24.0%', dwtd:{v:'16.9%',d:-1}, mtd:'22.6%', tgt:'23.0%', vst:{v:'-100.0%',d:-1}, tr:'declining', ch:'digital' },
+          { m:'Stores',       daily:'N/A',  pw:'54.9%', dvpw:null,              wtd:'56.0%', pwtd:'54.4%', dwtd:{v:'2.9%',d:1},   mtd:'55.5%', tgt:'N/A',   vst:null,               tr:'improving', ch:'stores'  },
+          { m:'Agent',        daily:'N/A',  pw:'52.5%', dvpw:null,              wtd:'50.0%', pwtd:'51.2%', dwtd:{v:'2.4%',d:-1},  mtd:'50.6%', tgt:'N/A',   vst:null,               tr:'flat',      ch:'agent'   },
+          { m:'Channel Mix',  daily:'34.0%',pw:'39.5%', dvpw:{v:'14.1%',d:-1}, wtd:'34.3%', pwtd:'37.8%', dwtd:{v:'9.4%',d:-1},  mtd:'36.9%', tgt:'48.4%', vst:{v:'-29.9%',d:-1}, tr:'declining', ch:'digital' },
+        ]
+      },
+      {
+        label:'Channel Mix',
+        rows:[
+          { m:'Digital',         daily:'6,282',  pw:'7,157',  dvpw:{v:'12.2%',d:-1}, wtd:'25,374', pwtd:'26,637', dwtd:{v:'4.7%',d:-1},  mtd:'97,185',  tgt:'8,659',  vst:{v:'-27.5%',d:-1}, tr:'declining', ch:'digital' },
+          { m:'Stores',          daily:'6,591',  pw:'6,452',  dvpw:{v:'2.2%',d:1},   wtd:'26,700', pwtd:'25,259', dwtd:{v:'5.7%',d:1},   mtd:'100,030', tgt:'5,942',  vst:{v:'+10.9%',d:1},  tr:'improving', ch:'stores'  },
+          { m:'Agents',          daily:'10,371', pw:'10,260', dvpw:{v:'1.1%',d:1},   wtd:'41,822', pwtd:'40,073', dwtd:{v:'4.4%',d:1},   mtd:'144,861', tgt:'10,634', vst:{v:'-2.5%',d:-1},  tr:'flat',      ch:'agent'   },
+          { m:'National Retail', daily:'565',    pw:'535',    dvpw:{v:'5.6%',d:1},   wtd:'2,034',  pwtd:'2,031',  dwtd:{v:'0.1%',d:1},   mtd:'8,252',   tgt:'306',    vst:{v:'+84.6%',d:1},  tr:'improving', ch:'stores'  },
+          { m:'Inside Sales',    daily:'971',    pw:'865',    dvpw:{v:'12.3%',d:1},  wtd:'3,512',  pwtd:'3,053',  dwtd:{v:'15.0%',d:1},  mtd:'10,363',  tgt:'996',    vst:{v:'-2.5%',d:-1},  tr:'improving', ch:'agent'   },
+        ]
+      },
+    ]
+  },
+  {
+    id:'s3', title:'SECTION 3 — SELF SERVICE AND CALL REDUCTION',
+    subsections:[
+      {
+        label:'IVR',
+        rows:[
+          { m:'Calls',                       daily:'N/A', pw:'428,655', dvpw:null, wtd:'453,921', pwtd:'458,227', dwtd:{v:'0.9%',d:-1},  mtd:'402,243', tgt:'N/A', vst:null, tr:'flat',      ch:'ivr' },
+          { m:'Predictive Offered %',         daily:'N/A', pw:'0.6%',   dvpw:null, wtd:'0.6%',    pwtd:'0.6%',    dwtd:{v:'7.7%',d:-1},  mtd:'0.6%',    tgt:'N/A', vst:null, tr:'flat',      ch:'ivr' },
+          { m:'Predictive Optins %',          daily:'N/A', pw:'62.6%',  dvpw:null, wtd:'60.7%',   pwtd:'60.2%',   dwtd:{v:'0.9%',d:1},   mtd:'61.3%',   tgt:'N/A', vst:null, tr:'improving', ch:'ivr' },
+          { m:'IVR Transfer %',               daily:'N/A', pw:'57.4%',  dvpw:null, wtd:'58.9%',   pwtd:'48.4%',   dwtd:{v:'21.6%',d:1},  mtd:'50.5%',   tgt:'N/A', vst:null, tr:'improving', ch:'ivr' },
+          { m:'IVR Escalation %',             daily:'N/A', pw:'26.8%',  dvpw:null, wtd:'26.2%',   pwtd:'26.8%',   dwtd:{v:'2.1%',d:-1},  mtd:'24.9%',   tgt:'N/A', vst:null, tr:'flat',      ch:'ivr' },
+          { m:'Containment % (SVC and SPT)',  daily:'N/A', pw:'61.7%',  dvpw:null, wtd:'62.3%',   pwtd:'62.2%',   dwtd:{v:'0.1%',d:1},   mtd:'64.3%',   tgt:'N/A', vst:null, tr:'improving', ch:'ivr' },
+          { m:'24hr Repeat Calls %',          daily:'N/A', pw:'15.8%',  dvpw:null, wtd:'15.6%',   pwtd:'15.2%',   dwtd:{v:'2.4%',d:1},   mtd:'14.8%',   tgt:'N/A', vst:null, tr:'flat',      ch:'ivr' },
+        ]
+      },
+    ]
+  },
+  {
+    id:'s4', title:'SECTION 4 — ADOPTION AND CONTAINMENT',
+    subsections:[
+      {
+        label:'Digital',
+        rows:[
+          { m:'Containment Rate (1D)', daily:'N/A',   pw:'96.1%', dvpw:null,           wtd:'96.7%', pwtd:'97.1%', dwtd:{v:'0.5%',d:-1}, mtd:'97.1%', tgt:'N/A', vst:null, tr:'flat', ch:'digital' },
+          { m:'Containment Rate (3D)', daily:'94.7%', pw:'92.5%', dvpw:{v:'2.3%',d:1}, wtd:'94.1%', pwtd:'94.4%', dwtd:{v:'0.3%',d:-1}, mtd:'94.0%', tgt:'N/A', vst:null, tr:'flat', ch:'digital' },
+        ]
+      },
+      {
+        label:'Chatbot',
+        coming_soon: true,
+        rows:[
+          { m:'Loggedin Active Sessions',   daily:'N/A', pw:'N/A', dvpw:null, wtd:'N/A', pwtd:'N/A', dwtd:null, mtd:'N/A', tgt:'N/A', vst:null, tr:'flat', ch:'digital' },
+          { m:'Loggedin Active Calls',      daily:'N/A', pw:'N/A', dvpw:null, wtd:'N/A', pwtd:'N/A', dwtd:null, mtd:'N/A', tgt:'N/A', vst:null, tr:'flat', ch:'digital' },
+          { m:'Loggedin Active Escalations',daily:'N/A', pw:'N/A', dvpw:null, wtd:'N/A', pwtd:'N/A', dwtd:null, mtd:'N/A', tgt:'N/A', vst:null, tr:'flat', ch:'digital' },
+          { m:'Call Deflection Volume',     daily:'N/A', pw:'N/A', dvpw:null, wtd:'N/A', pwtd:'N/A', dwtd:null, mtd:'N/A', tgt:'N/A', vst:null, tr:'flat', ch:'digital' },
+        ]
+      },
+    ]
+  },
+  {
+    id:'s5', title:'SECTION 5 — RESOLUTION AND RESPONSE TIME',
+    subsections:[
+      {
+        label:'CARE',
+        rows:[
+          { m:'Calls Handled',                  daily:'N/A', pw:'N/A', dvpw:null, wtd:'N/A', pwtd:'N/A', dwtd:null, mtd:'1,828,725', tgt:'N/A', vst:null, tr:'flat',      ch:'care' },
+          { m:'3 Day One Call Resolution',      daily:'N/A', pw:'N/A', dvpw:null, wtd:'N/A', pwtd:'N/A', dwtd:null, mtd:'79.7%',     tgt:'N/A', vst:null, tr:'improving', ch:'care' },
+          { m:'7 Day One Call Resolution',      daily:'N/A', pw:'N/A', dvpw:null, wtd:'N/A', pwtd:'N/A', dwtd:null, mtd:'75.8%',     tgt:'N/A', vst:null, tr:'flat',      ch:'care' },
+          { m:'30 Day One Call Resolution',     daily:'N/A', pw:'N/A', dvpw:null, wtd:'N/A', pwtd:'N/A', dwtd:null, mtd:'75.0%',     tgt:'N/A', vst:null, tr:'flat',      ch:'care' },
+          { m:'2 Hour Resolve',                 daily:'N/A', pw:'N/A', dvpw:null, wtd:'N/A', pwtd:'N/A', dwtd:null, mtd:'89.1%',     tgt:'N/A', vst:null, tr:'improving', ch:'care' },
+          { m:'Sameday Resolve',                daily:'N/A', pw:'N/A', dvpw:null, wtd:'N/A', pwtd:'N/A', dwtd:null, mtd:'83.3%',     tgt:'N/A', vst:null, tr:'flat',      ch:'care' },
+          { m:'Average Response Time (Agent)',  daily:'N/A', pw:'N/A', dvpw:null, wtd:'N/A', pwtd:'N/A', dwtd:null, mtd:'62.50',     tgt:'N/A', vst:null, tr:'flat',      ch:'care' },
+        ]
+      },
+    ]
+  },
+  {
+    id:'s6', title:'SECTION 6 — CROSS-CHANNEL REVENUE',
+    subsections:[
+      {
+        label:'Revenue',
+        rows:[
+          { m:'Mobile To Broadband Sales',      daily:'N/A', pw:'N/A', dvpw:null, wtd:'N/A', pwtd:'N/A', dwtd:null, mtd:'73',     tgt:'N/A', vst:null, tr:'flat', ch:'all' },
+          { m:'Mobile To Broadband Referrals',  daily:'N/A', pw:'N/A', dvpw:null, wtd:'N/A', pwtd:'N/A', dwtd:null, mtd:'754',    tgt:'N/A', vst:null, tr:'flat', ch:'all' },
+          { m:'Mobile To Broadband Close Rate', daily:'N/A', pw:'N/A', dvpw:null, wtd:'N/A', pwtd:'N/A', dwtd:null, mtd:'9.7%',   tgt:'N/A', vst:null, tr:'flat', ch:'all' },
+          { m:'OCC per Contact',                daily:'N/A', pw:'N/A', dvpw:null, wtd:'N/A', pwtd:'N/A', dwtd:null, mtd:'$-7.37', tgt:'N/A', vst:null, tr:'flat', ch:'all' },
+        ]
+      },
+    ]
+  },
+];
+
+// ═══════════════════════════════════════════════════════
+//  SPARKLINE — inline SVG
+// ═══════════════════════════════════════════════════════
+function sparkline(trend) {
+  const pts = {
+    improving: [[2,20],[14,16],[26,12],[38,8],[50,5],[62,2]],
+    declining: [[2,2], [14,6], [26,10],[38,14],[50,18],[62,21]],
+    flat:      [[2,12],[14,10],[26,13],[38,11],[50,12],[62,11]]
+  }[trend] || [[2,12],[62,12]];
+  const color = trend==='improving'?'#16a34a':trend==='declining'?'#dc2626':'#9ca3af';
+  const d = pts.map((p,i)=>`${i===0?'M':'L'}${p[0]},${p[1]}`).join(' ');
+  return `<svg width="68" height="24" viewBox="0 0 68 24" style="display:block">
+    <path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  CELL HELPERS
+// ═══════════════════════════════════════════════════════
+function vCell(v) {
+  if (v === 'N/A') return `<td class="na">N/A</td>`;
+  return `<td class="dg">${v}</td>`;
+}
+
+function deltaCell(d) {
+  if (!d) return `<td class="na">N/A</td>`;
+  if (d.d === 1)  return `<td class="d-up">▲ ${d.v}</td>`;
+  if (d.d === -1) return `<td class="d-down">▼ ${d.v}</td>`;
+  return `<td class="d-flat">• ${d.v}</td>`;
+}
+
+function vstCell(vst, tgt) {
+  if (!vst || tgt === 'N/A') return `<td class="na">N/A</td>`;
+  if (vst.d === 1)  return `<td class="green">${vst.v}</td>`;
+  if (vst.d === -1) return `<td class="red">${vst.v}</td>`;
+  return `<td class="grey">${vst.v}</td>`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  ROW RENDER
+// ═══════════════════════════════════════════════════════
+function renderRow(row, coming_soon) {
+  const cs = coming_soon ? `<span class="cs-badge">Coming Soon</span>` : '';
+  return `<tr data-m="${row.m.toLowerCase()}" data-ch="${row.ch}">
+    <td>${row.m}${cs}</td>
+    ${vCell(row.daily)}
+    ${vCell(row.pw)}
+    ${deltaCell(row.dvpw)}
+    ${vCell(row.wtd)}
+    ${vCell(row.pwtd)}
+    ${deltaCell(row.dwtd)}
+    ${vCell(row.mtd)}
+    ${vCell(row.tgt)}
+    ${vstCell(row.vst, row.tgt)}
+    <td style="text-align:center">${sparkline(row.tr)}</td>
+  </tr>`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  SECTION RENDER
+// ═══════════════════════════════════════════════════════
+const THEAD = `<thead><tr>
+  <th>Metric</th><th>Daily</th><th>PW Same Day</th><th>Δ vs PW</th>
+  <th>WTD</th><th>Prev WTD</th><th>ΔWTD</th><th>MTD</th>
+  <th>Target</th><th>Vs Target</th><th>7D Trend</th>
+</tr></thead>`;
+
+function renderSection(sec) {
+  const body = sec.subsections.map(sub => `
+    <div class="sub-lbl">${sub.label}</div>
+    <div class="tbl-wrap">
+      <table>
+        ${THEAD}
+        <tbody>${sub.rows.map(r => renderRow(r, sub.coming_soon)).join('')}</tbody>
+      </table>
+    </div>`).join('');
+
+  return `<div class="section">
+    <div class="sec-hdr" onclick="toggleSec('${sec.id}')">
+      <span class="sec-title">${sec.title}</span>
+      <span class="sec-arrow" id="arr-${sec.id}">▼</span>
+    </div>
+    <div class="sec-body" id="body-${sec.id}">${body}</div>
+  </div>`;
+}
+
+function renderAll() {
+  document.getElementById('content').innerHTML = SECTIONS.map(renderSection).join('');
+  // Set explicit max-heights for CSS transition to work
+  document.querySelectorAll('.sec-body').forEach(b => {
+    b.style.maxHeight = b.scrollHeight + 'px';
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  COLLAPSE / EXPAND
+// ═══════════════════════════════════════════════════════
+function toggleSec(id) {
+  const body = document.getElementById('body-' + id);
+  const arr  = document.getElementById('arr-'  + id);
+  if (body.classList.contains('closed')) {
+    body.classList.remove('closed');
+    body.style.maxHeight = body.scrollHeight + 'px';
+    arr.classList.remove('closed');
+  } else {
+    body.style.maxHeight = body.scrollHeight + 'px';
+    requestAnimationFrame(() => {
+      body.classList.add('closed');
+      arr.classList.add('closed');
+    });
+  }
+}
+
+function expandAll() {
+  document.querySelectorAll('.sec-body').forEach(b => {
+    b.classList.remove('closed');
+    b.style.maxHeight = b.scrollHeight + 'px';
+  });
+  document.querySelectorAll('.sec-arrow').forEach(a => a.classList.remove('closed'));
+}
+
+function collapseAll() {
+  document.querySelectorAll('.sec-body').forEach(b => {
+    b.style.maxHeight = b.scrollHeight + 'px';
+    requestAnimationFrame(() => b.classList.add('closed'));
+  });
+  document.querySelectorAll('.sec-arrow').forEach(a => a.classList.add('closed'));
+}
+
+// ═══════════════════════════════════════════════════════
+//  SEARCH + CHANNEL FILTER
+// ═══════════════════════════════════════════════════════
+let activeCh = 'all';
+
+function filterRows() {
+  const q = document.getElementById('searchBox').value.toLowerCase().trim();
+  document.querySelectorAll('tbody tr').forEach(row => {
+    const metric  = row.dataset.m  || '';
+    const rowCh   = row.dataset.ch || 'all';
+    const matchQ  = !q || metric.includes(q);
+    const matchCh = activeCh === 'all' || rowCh === activeCh || rowCh === 'all';
+    row.classList.toggle('hidden', !(matchQ && matchCh));
+  });
+  // Re-sync max-heights after filter
+  document.querySelectorAll('.sec-body:not(.closed)').forEach(b => {
+    b.style.maxHeight = 'none';
+    b.style.maxHeight = b.scrollHeight + 'px';
+  });
+}
+
+function setChannel(ch, btn) {
+  activeCh = ch;
+  document.querySelectorAll('.ch-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  filterRows();
+}
+
+// ═══════════════════════════════════════════════════════
+//  ACTIONS
+// ═══════════════════════════════════════════════════════
+function showBar() {
+  const bar = document.getElementById('loadBar');
+  bar.style.transition = 'none';
+  bar.style.width = '0';
+  requestAnimationFrame(() => {
+    bar.style.transition = 'width 0.85s ease';
+    bar.style.width = '100%';
+    setTimeout(() => { bar.style.transition = 'width 0.3s'; bar.style.width = '0'; }, 1000);
+  });
+}
+
+function loadDate()    { showBar(); }
+function refreshData() { showBar(); setTimeout(() => { renderAll(); filterRows(); }, 850); }
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+renderAll();
+</script>
+</body>
+</html>
